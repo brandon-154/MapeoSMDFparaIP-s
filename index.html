@@ -448,8 +448,9 @@ function panel(){
    const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download='respaldo-mapa-ferreco.json';a.click();URL.revokeObjectURL(a.href);
   };
   const backupFile=document.getElementById('backupFile');
-  document.getElementById('im').onclick=()=>backupFile.click();
-  backupFile.onchange=()=>{
+  const importButton=document.getElementById('im');
+  if(importButton&&backupFile)importButton.onclick=()=>backupFile.click();
+  if(backupFile)backupFile.onchange=()=>{
    const file=backupFile.files[0];if(!file)return;
    const reader=new FileReader();reader.onload=()=>{
     try{const parsed=JSON.parse(reader.result),map=parsed.map||parsed;
