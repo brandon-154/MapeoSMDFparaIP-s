@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<!-- saved from url=(0067)file:///Users/Brandon_1/Downloads/Mapa_Red_3D_Ferreco_mejorado.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<title>Mapa de Red 3D · Seguro Médico Delegado Ferreco</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0b1220;--panel:#111a2e;--line:#22304d;--tx:#e6edf7;--mut:#8ea0bf;--ac:#38bdf8}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:radial-gradient(1200px 800px at 50% 25%,#18284a,#0b1220 70%);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+#c{touch-action:none;position:fixed;inset:0;width:100%;height:100%;display:block}
+header{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;pointer-events:none;background:linear-gradient(#0b1220d9,transparent);z-index:5}
+header>*{pointer-events:auto}
+h1{font-size:15px;margin:0;font-weight:600}h1 small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.btns{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+button,select{background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer;transition:.2s}
+button.on,button:hover{border-color:var(--ac);color:var(--ac)}
+button:hover{box-shadow:0 4px 14px rgba(56,189,248,.15)}
+.room-labels-hidden .office-label{display:none}
+#panel{position:fixed;right:12px;top:78px;bottom:12px;width:300px;max-width:calc(100% - 24px);background:rgba(17,26,46,.9);border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;backdrop-filter:blur(8px);transition:transform .3s;z-index:6;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+#panel.hide{transform:translateX(calc(100% + 24px))}
+#panel h2{margin:0 0 2px;font-size:17px}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--mut);margin-bottom:12px}
+label{display:block;font-size:11px;color:var(--mut);margin:10px 0 3px;text-transform:uppercase;letter-spacing:.05em}
+textarea,input{width:100%;background:#0b1220;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:13px ui-monospace,Consolas,monospace}
+input:focus,textarea:focus{outline:none;border-color:var(--ac)}
+.row{display:flex;gap:8px;margin-top:14px}.row button{flex:1}.row>div{flex:1;min-width:0}
+.leg{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mut);background:rgba(17,26,46,.85);padding:8px 12px;border-radius:10px;border:1px solid var(--line);z-index:4}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.leg b{color:var(--tx)}
+.hint{color:var(--mut);font-size:12px;line-height:1.5}
+#nav3d{position:fixed;left:50%;bottom:65px;transform:translateX(-50%);display:flex;gap:6px;z-index:8;background:rgba(17,26,46,.92);border:1px solid var(--line);padding:7px;border-radius:14px;box-shadow:0 8px 28px #0006}
+#nav3d button{min-width:42px;min-height:40px;font-size:17px;padding:6px}
+#showPanel{position:fixed;right:12px;top:78px;z-index:7;display:none}
+#showPanel.visible{display:block}
+@media(max-width:640px){
+ header{padding:8px;gap:7px}h1{font-size:13px}.btns{margin-left:0;width:100%;gap:4px}.btns button{font-size:11px;padding:7px}
+ #panel{top:auto;height:48%;width:auto;left:10px;right:10px;bottom:65px;max-width:none}
+ #panel.hide{transform:translateY(calc(100% + 75px))}
+ .leg{display:none}
+ #nav3d{bottom:8px;gap:3px;padding:4px}
+ #nav3d button{min-width:36px;min-height:39px;padding:4px;font-size:15px}
+ #showPanel{top:auto;bottom:58px;right:12px}
+}
+</style>
+</head>
+<body>
+<canvas id="c" width="2940" height="1480"></canvas>
+<header>
+ <h1>Seguro Médico Delegado Ferreco<small>Mapa de red · selecciona un equipo para ver sus datos</small></h1>
+ <div class="btns">
+  <button id="ed" class="">✏️ Editar</button>
+  <button data-f="all" class="">Ambos pisos</button>
+  <button data-f="0" class="">Piso 1</button>
+  <button data-f="1" class="on">Piso 2</button>
+  <button id="toggleNames">Ocultar oficinas</button>
+  <button id="togglePanel">☰ Ocultar menú</button>
+ </div>
+</header>
+<button id="showPanel" class="visible">☰ Mostrar menú</button>
+<div class="leg" id="leg"><span><i style="background:#38bdf8"></i>PC <b>25</b></span><span><i style="background:#34d399"></i>Switch <b>2</b></span><span><i style="background:#fb923c"></i>Router / WiFi <b>0</b></span><span><i style="background:#a78bfa"></i>Impresora <b>0</b></span><span><i style="background:#f472b6"></i>Fotocopiadora <b>1</b></span><span><i style="background:#facc15"></i>Celular <b>0</b></span></div>
+<aside id="panel" class="hide"><div id="pc"><h2>Rotonda (hall)</h2><span class="tag">Piso 2</span>
+  <p class="hint">Activa ✏️ Editar para mover oficinas y equipos.</p>
+  <label>Nombre</label><input data-r="n" value="Rotonda (hall)">
+  <div class="row"><div><label>Piso</label><select data-r="f" style="width:100%"><option value="0">Piso 1</option><option value="1">Piso 2</option></select></div><div><label>Forma</label><select data-r="s" style="width:100%"><option value="r">Rectángulo</option><option value="a">Curva / sector</option><option value="p">Polígono libre</option></select></div></div>
+  <div class="row"><div><label>X</label><input type="number" step=".5" data-r="x" value="0"></div><div><label>Z</label><input type="number" step=".5" data-r="z" value="6"></div></div><div class="row"><div><label>Radio int.</label><input type="number" step=".5" data-r="r1" value="0"></div><div><label>Radio ext.</label><input type="number" step=".5" data-r="r2" value="3.2"></div></div><div class="row"><div><label>Ángulo ini°</label><input type="number" step=".5" data-r="a0" value="0"></div><div><label>Ángulo fin°</label><input type="number" step=".5" data-r="a1" value="360"></div></div>
+  <label>Agregar equipo aquí</label><div class="row" style="margin-top:4px"><select id="nt" style="flex:2"><option value="pc">PC</option><option value="switch">Switch</option><option value="router">Router / WiFi</option><option value="printer">Impresora</option><option value="copier">Fotocopiadora</option><option value="phone">Celular</option></select><button id="add">+ Agregar</button></div>
+  <div class="row"><button id="nr">+ Nueva oficina</button><button id="dr">Eliminar oficina</button></div>
+  <div class="row"><button id="rs">Restablecer todo</button><button id="ex">Bajar respaldo</button></div>
+  <div class="row"><button id="im">Cargar respaldo</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div></div></aside>
+<div id="nav3d">
+ <button id="left" title="Girar izquierda">◀</button>
+ <button id="up" title="Inclinar arriba">▲</button>
+ <button id="down" title="Inclinar abajo">▼</button>
+ <button id="right" title="Girar derecha">▶</button>
+ <button id="zoomIn" title="Acercar">＋</button>
+ <button id="zoomOut" title="Alejar">－</button>
+ <button id="home" title="Vista general">⌂</button>
+</div>
+<script src="./vendor/three.min.js"></script>
+<script>
+'use strict';
+const T={
+ pc:{c:0x38bdf8,s:[.9,.08,.6],n:'PC'},
+ switch:{c:0x34d399,s:[1.5,.25,.7],n:'Switch'},
+ router:{c:0xfb923c,s:[1.1,.3,.8],n:'Router / WiFi'},
+ printer:{c:0xa78bfa,s:[.9,.5,.8],n:'Impresora'},
+ copier:{c:0xf472b6,s:[1.1,.9,.8],n:'Fotocopiadora'},
+ phone:{c:0xfacc15,s:[.32,.07,.6],n:'Celular'}
+};
+const FY=[0,5.4],KEY='ferreco-red-v6',UIKEY=KEY+'-view';
+const rect=(n,f,x,z,w,d,dv)=>({n,f,s:'r',x,z,w,d,dv});
+const arc=(n,f,x,z,r1,r2,a0,a1,dv)=>({n,f,s:'a',x,z,r1,r2,a0,a1,dv});
+const V=o=>(o.v=1,o);
+const R0=[
+ arc('Rotonda (hall)',1,0,6,0,3.2,0,360,[]),
+ arc('Auditoría',1,0,6,3.4,7.6,118,150,[]),
+ arc('Pasantía',1,0,6,3.4,7.6,150,195,['pc','pc','pc']),
+ arc('Asesoría Legal',1,0,6,3.4,7.6,195,238,['pc','pc']),
+ arc('Jefatura Administrativa',1,0,6,3.4,7.6,238,282,['pc']),
+ arc('Recursos Humanos',1,0,6,3.4,7.6,282,325,['pc']),
+ rect('Contabilidad',1,-8.2,0.5,3.4,4.4,['pc','pc','printer']),
+ arc('Servidor / Vigilancia (Ariel Darlin)',1,0,6,7.8,11.2,125,168,['pc','pc','switch']),
+ rect('Secretaría',1,7.6,0.5,4.2,2.2,['pc','pc','printer']),
+ rect('Gerencia General',1,13.5,0.2,5.6,2.6,['pc','pc','printer']),
+ rect('Pasillo',1,8.2,2.9,6.7,2.4,[]),
+ rect('Gradas',1,9.8,7.2,3.9,4.2,[]),
+ rect('Rack y fotocopiadora',1,2.9,7.8,2.2,2,['switch','router','copier']),
+ V(rect('Vacío (solo vidrio)',1,19.2,1,3.6,3.6,[])),
+ arc('Hall / Rotonda',0,0,6,0,5.7,0,360,[]),
+ arc('Odonto',0,0,6,5.9,10,125,168,['pc']),
+ arc('Consultorio 1',0,0,6,5.9,10,168,206,['pc']),
+ arc('Consultorio 2',0,0,6,5.9,10,206,243,['pc']),
+ arc('Ecografía',0,0,6,5.9,10,243,282,['pc']),
+ rect('Farmacia',0,3.8,-3,9,4.5,['pc','pc']),
+ rect('Jefatura / Vigencia de Derechos',0,13.2,2.1,6.5,3.8,['pc','pc']),
+ rect('Pasillo',0,10.2,6.4,10,1.6,[]),
+ rect('puerta de entrada',0,17.2,5.8,2,3.2,[]),
+ rect('Recepciones',0,11.6,8.3,3.4,2.8,['pc','printer']),
+ rect('Gradas',0,7,9.2,5,4.5,[]),
+ rect('Laboratorio subsuelo',0,3.1,17.4,7.7,6.2,['pc']),
+ rect('Rack',0,-3.2,12.2,2.3,3.1,['pc'])
+];
+
+let S;
+function def(){
+ S={rooms:[],devs:[]};
+ R0.forEach((source,i)=>{
+  const r={...source};
+  const dv=r.dv;
+  delete r.dv;
+  S.rooms.push(r);
+  (dv||[]).forEach(t=>{
+   S.devs.push({
+    id:'d'+(S.devs.length+1),t,r:i,
+    name:T[t].n+' – '+r.n,ip:'',
+    mask:'255.255.255.0',gw:'192.168.1.1',
+    dns:'8.8.8.8',mac:'',note:''
+   });
+  });
+ });
+ // Direcciones asignadas en orden: Piso 1 y luego Piso 2; Vigencia comienza en .205.
+ const vig=S.rooms.findIndex(r=>r.n==='Jefatura / Vigencia de Derechos');
+ const firstVigPC=S.devs.find(d=>d.r===vig&&d.t==='pc');
+ const ordered=[...S.devs].sort((a,b)=>{
+  if(a===firstVigPC)return -1;if(b===firstVigPC)return 1;
+  return S.rooms[a.r].f-S.rooms[b.r].f||a.r-b.r||a.id.localeCompare(b.id);
+ });
+ ordered.forEach((d,i)=>d.ip='192.168.1.'+(205+i));
+}
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||!Array.isArray(S.rooms)||!Array.isArray(S.devs))def();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.warn('No se pudo guardar el mapa',e)}}
+let savedUI={};try{savedUI=JSON.parse(localStorage.getItem(UIKEY)||'{}')||{}}catch(e){}
+let showOfficeNames=savedUI.showOfficeNames!==false;
+function saveUI(){try{localStorage.setItem(UIKEY,JSON.stringify({showOfficeNames,filter:activeFilter,menuHidden:panelEl.classList.contains('hide'),camera:{th:g.th,ph:g.ph,di:g.di,tg:g.tg.toArray()}}))}catch(e){}}
+function pts(r){
+ if(r.s==='a'){
+  const n=Math.max(4,Math.round(Math.abs(r.a1-r.a0)/6)),o=[],i=[];
+  for(let k=0;k<=n;k++){
+   const a=(r.a0+(r.a1-r.a0)*k/n)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+   o.push([r.r2*c,r.r2*s]);i.push([r.r1*c,r.r1*s]);
+  }
+  return r.r1>0?o.concat(i.reverse()):(Math.abs(r.a1-r.a0)>=360?o.slice(0,-1):o.concat([[0,0]]));
+ }
+ if(r.s==='p')return r.pts;
+ const w=r.w/2,d=r.d/2;
+ return[[-w,-d],[w,-d],[w,d],[-w,d]];
+}
+const cen=r=>{const p=pts(r);return[p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length]};
+function pip(x,z,p){
+ let c=false;
+ for(let i=0,j=p.length-1;i<p.length;j=i++)
+  if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;
+ return c;
+}
+const area=p=>Math.abs(p.reduce((a,q,i)=>{const n=p[(i+1)%p.length];return a+q[0]*n[1]-n[0]*q[1]},0))/2;
+function geo(r,h){
+ const g=new THREE.ExtrudeGeometry(new THREE.Shape(pts(r).map(q=>new THREE.Vector2(q[0],-q[1]))),{depth:h,bevelEnabled:false});
+ g.rotateX(-Math.PI/2);return g;
+}
+const cv=document.getElementById('c');
+const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ren.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene();sc.fog=new THREE.Fog(0x0b1220,50,120);
+const cam=new THREE.PerspectiveCamera(45,1,.1,250);
+sc.add(new THREE.HemisphereLight(0xcfe6ff,0x1a2440,.9));
+const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(10,25,15);sc.add(dl);
+const grid=new THREE.GridHelper(100,50,0x22304d,0x162038);grid.position.y=-.3;sc.add(grid);
+const fl=[new THREE.Group(),new THREE.Group()],rg=[new THREE.Group(),new THREE.Group()],dg=[new THREE.Group(),new THREE.Group()];
+fl.forEach((g,i)=>{sc.add(g);g.add(rg[i]);g.add(dg[i]);dg[i].position.y=FY[i]});
+function label(txt,sz){
+ const c=document.createElement('canvas');c.width=512;c.height=96;
+ const x=c.getContext('2d');x.font='600 38px system-ui,sans-serif';x.textAlign='center';
+ x.fillStyle='rgba(11,18,32,.82)';
+ const w=Math.min(500,x.measureText(txt).width+40);
+ x.fillRect(256-w/2,14,w,68);x.fillStyle='#e6edf7';x.fillText(txt,256,64,480);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));
+ s.scale.set(sz*5.3,sz,1);return s;
+}
+['Piso 1','Piso 2'].forEach((p,i)=>{const l=label(p,1.4);l.position.set(-16,FY[i]+.6,6);sc.add(l)});
+let roomMeshes=[],devMeshes=[],sel=null,curRoom=0,edit=false;
+const slots=[[-1.35,-1],[0,-1],[1.35,-1],[-1.35,1],[0,1],[1.35,1]];
+function build(){
+ rg.forEach(g=>{while(g.children.length)g.remove(g.children[0])});
+ dg.forEach(g=>{while(g.children.length)g.remove(g.children[0])});
+ roomMeshes=[];devMeshes=[];
+ S.rooms.forEach((r,i)=>{
+  const group=rg[r.f],on=i===curRoom&&!sel,c=cen(r);
+  const slab=new THREE.Mesh(geo(r,.2),new THREE.MeshStandardMaterial({
+   color:on?0x2a4570:(r.s==='a'&&r.r1===0?0x182640:0x1b2a47),
+   roughness:.8,transparent:!!r.v,opacity:r.v?.18:1
+  }));
+  slab.position.set(r.x,FY[r.f]-.2+i*.004,r.z);slab.userData.room=i;group.add(slab);roomMeshes.push(slab);
+  const wg=geo(r,2.6);
+  const wl=new THREE.Mesh(wg,new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.035,depthWrite:false}));
+  wl.position.set(r.x,FY[r.f],r.z);group.add(wl);
+  const ed=new THREE.LineSegments(new THREE.EdgesGeometry(wg,20),new THREE.LineBasicMaterial({color:on?0x38bdf8:0x3b5b8c}));
+  ed.position.copy(wl.position);group.add(ed);
+  const lb=label(r.n,.9);lb.position.set(r.x+c[0],FY[r.f]+3.2,r.z+c[1]);lb.userData.officeLabel=true;lb.visible=showOfficeNames;group.add(lb);
+ });
+ const cnt={};
+ S.devs.forEach(d=>{
+  const r=S.rooms[d.r];if(!r)return;
+  const t=T[d.t];if(!t)return;
+  const k=cnt[d.r]=(cnt[d.r]||0)+1,s=slots[(k-1)%slots.length],c=cen(r);
+  const dx=d.dx!=null?d.dx:c[0]+s[0],dz=d.dz!=null?d.dz:c[1]+s[1];
+  const m=new THREE.Mesh(new THREE.BoxGeometry(...t.s),new THREE.MeshStandardMaterial({
+   color:t.c,emissive:t.c,emissiveIntensity:.25,roughness:.35,metalness:.2
+  }));
+  m.position.set(r.x+dx,.1+t.s[1]/2+d.r*.004,r.z+dz);
+  m.rotation.y=(+d.rot||0)*Math.PI/180;m.userData.dev=d.id;
+  const add=(w,h,dd,x,y,z,color,emissive)=>{
+   const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,dd),new THREE.MeshStandardMaterial({
+    color,emissive:emissive||0,emissiveIntensity:emissive?.6:0,roughness:.5
+   }));
+   q.position.set(x,y,z);q.userData.dev=d.id;m.add(q);
+  };
+  const hh=t.s[1]/2;
+  if(d.t==='pc'){
+   add(.14,.3,.1,0,hh+.15,-.2,0x1e293b);
+   add(.85,.5,.05,0,hh+.5,-.2,0x0f172a,0x60a5fa);
+   add(.6,.03,.18,0,hh+.02,.18,0xcbd5e1);
+   const tag=label(d.ip||'Sin IP',.62);
+   tag.position.set(0,hh+1.05,0);
+   tag.material.depthTest=false;tag.renderOrder=10;m.add(tag);
+  }else if(d.t==='phone'){
+   add(.26,.01,.5,0,hh+.005,0,0x0f172a,0xfde68a);
+  }else if(d.t==='switch'){
+   for(let i=0;i<8;i++)add(.12,.08,.04,-.6+i*.17,.02,.36,0x052e16,0x4ade80);
+  }else if(d.t==='router'){
+   add(.05,.6,.05,-.4,hh+.3,-.2,0x1e293b);
+   add(.05,.6,.05,.4,hh+.3,-.2,0x1e293b);
+   add(.1,.05,.04,0,.05,.4,0x431407,0xfb923c);
+  }else if(d.t==='printer'){
+   add(.7,.08,.4,0,hh+.04,0,0xede9fe);
+   add(.5,.03,.3,0,hh-.1,.5,0xffffff);
+  }else if(d.t==='copier'){
+   add(1,.06,.7,0,hh+.03,0,0x1f2937);
+   add(.5,.1,.3,.2,hh+.1,.3,0xfbcfe8,0xf472b6);
+  }
+  dg[r.f].add(m);devMeshes.push(m);
+ });
+ updLeg();
+}
+build();
+let th=.5,ph=1,di=46,tg=new THREE.Vector3(0,2,3);
+let g={th:.5,ph:1,di:46,tg:new THREE.Vector3(0,2,3)};
+if(savedUI.camera){const v=savedUI.camera;if(Number.isFinite(v.th))g.th=v.th;if(Number.isFinite(v.ph))g.ph=v.ph;if(Number.isFinite(v.di))g.di=v.di;if(Array.isArray(v.tg)&&v.tg.length===3)g.tg.fromArray(v.tg);th=g.th;ph=g.ph;di=g.di;tg.copy(g.tg)}
+function fly(target,distance,phi){g.tg.copy(target);g.di=distance;if(phi!=null)g.ph=phi}
+function wpos(m){const v=new THREE.Vector3();m.getWorldPosition(v);return v}
+function resize(){
+ const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+}
+addEventListener('resize',resize);resize();
+(function loop(){
+ const k=.07;th+=(g.th-th)*k;ph+=(g.ph-ph)*k;di+=(g.di-di)*k;tg.lerp(g.tg,k);
+ cam.position.set(tg.x+di*Math.sin(ph)*Math.sin(th),tg.y+di*Math.cos(ph),tg.z+di*Math.sin(ph)*Math.cos(th));
+ cam.lookAt(tg);
+ const m=devMeshes.find(x=>x.userData.dev===sel);
+ if(m)m.material.emissiveIntensity=.7+(1+Math.sin(performance.now()/300))*.2;
+ ren.render(sc,cam);requestAnimationFrame(loop);
+})();
+const rc=new THREE.Raycaster();
+function ray(e){
+ const rect=cv.getBoundingClientRect();
+ rc.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1),cam);
+}
+function hit(e){
+ ray(e);
+ const visible=[...devMeshes,...roomMeshes].filter(m=>m.parent&&m.parent.parent&&m.parent.parent.visible);
+ const intersections=rc.intersectObjects(visible,true);
+ return intersections.find(x=>x.object.userData.dev)||intersections.find(x=>x.object.userData.room!==undefined);
+}
+function plane(e,y){
+ ray(e);const p=new THREE.Vector3();
+ return rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-y),p)?p:null;
+}
+const sn=v=>Math.round(v*2)/2;
+let dn=null,mv=0,drag=null;
+let activeFilter=savedUI.filter==='0'||savedUI.filter==='all'?savedUI.filter:'1';
+const pointers=new Map();
+let pinchStart=0,pinchDistance=0,lastMid=null;
+function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+cv.addEventListener('pointerdown',e=>{
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ cv.setPointerCapture(e.pointerId);
+ if(pointers.size===2){
+  const a=[...pointers.values()];
+  pinchStart=di;pinchDistance=distance(a[0],a[1]);lastMid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
+  dn=null;drag=null;return;
+ }
+ dn={x:e.clientX,y:e.clientY};mv=0;drag=null;
+ if(!edit)return;
+ const h=hit(e);if(!h)return;
+ if(h.object.userData.dev){
+  const d=S.devs.find(x=>x.id===h.object.userData.dev);
+  drag={k:'d',d,m:devMeshes.find(x=>x.userData.dev===d.id),f:S.rooms[d.r].f};
+ }else if(h.object.userData.room!==undefined){
+  const i=h.object.userData.room,r=S.rooms[i],p=plane(e,FY[r.f]);
+  if(p)drag={k:'r',r,ox:p.x-r.x,oz:p.z-r.z};
+ }
+});
+cv.addEventListener('pointermove',e=>{
+ if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===2){
+  const a=[...pointers.values()],dist=distance(a[0],a[1]);
+  if(pinchDistance>0)g.di=Math.max(3,Math.min(80,pinchStart*pinchDistance/Math.max(1,dist)));
+  const mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
+  if(lastMid){g.th-=(mid.x-lastMid.x)*.003;g.ph=Math.max(.25,Math.min(1.5,g.ph-(mid.y-lastMid.y)*.003))}
+  lastMid=mid;return;
+ }
+ if(!dn)return;
+ const dx=e.clientX-dn.x,dy=e.clientY-dn.y;mv+=Math.abs(dx)+Math.abs(dy);dn={x:e.clientX,y:e.clientY};
+ if(drag&&mv>5){
+  if(drag.k==='d'){
+   const p=plane(e,FY[drag.f]+.1);
+   if(p){drag.m.position.x=p.x;drag.m.position.z=p.z;drag.p=p}
+  }else{
+   const p=plane(e,FY[drag.r.f]);
+   if(p){drag.r.x=sn(p.x-drag.ox);drag.r.z=sn(p.z-drag.oz);build()}
+  }
+  return;
+ }
+ if(drag)return;
+ g.th-=dx*.006;g.ph=Math.max(.25,Math.min(1.5,g.ph-dy*.005));
+});
+function finishPointer(e){
+ pointers.delete(e.pointerId);
+ if(pointers.size<2){pinchDistance=0;lastMid=null}
+}
+cv.addEventListener('pointerup',e=>{
+ finishPointer(e);dn=null;
+ if(drag&&mv>5){
+  if(drag.k==='d'&&drag.p){
+   const p=drag.p,d=drag.d;let b=-1,ba=1e9;
+   S.rooms.forEach((r,i)=>{
+    if(r.f!==drag.f)return;
+    const q=pts(r);if(pip(p.x-r.x,p.z-r.z,q)&&area(q)<ba){ba=area(q);b=i}
+   });
+   if(b>=0)d.r=b;
+   const r=S.rooms[d.r];d.dx=Math.round((p.x-r.x)*4)/4;d.dz=Math.round((p.z-r.z)*4)/4;
+  }
+  save();build();drag=null;panel();return;
+ }
+ drag=null;if(mv<5)pick(e);
+});
+cv.addEventListener('pointercancel',e=>{finishPointer(e);dn=null;drag=null});
+cv.addEventListener('wheel',e=>{
+ e.preventDefault();g.di=Math.max(3,Math.min(80,g.di*(1+e.deltaY*.001)));
+},{passive:false});
+function pick(e){
+ const h=hit(e);
+ if(!h){sel=null;build();panel();return}
+ if(h.object.userData.dev)select(h.object.userData.dev);
+ else if(h.object.userData.room!==undefined)roomSel(h.object.userData.room);
+}
+function roomSel(i){
+ curRoom=i;sel=null;const r=S.rooms[i],c=cen(r);
+ const ext=Math.max(...pts(r).map(q=>Math.max(Math.abs(q[0]-c[0]),Math.abs(q[1]-c[1]))))*2;
+ build();fly(new THREE.Vector3(r.x+c[0],FY[r.f],r.z+c[1]),Math.max(9,ext*1.5),.9);panel();
+}
+function select(id){
+ sel=id;const d=S.devs.find(x=>x.id===id);if(!d)return;
+ curRoom=d.r;build();const m=devMeshes.find(x=>x.userData.dev===id);
+ if(m)fly(wpos(m),4.2,.85);panel();
+}
+const pc=document.getElementById('pc');
+const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const num=(r,k,l)=>`<div><label>${l}</label><input type="number" step=".5" data-r="${k}" value="${r[k]}"></div>`;
+function panel(){
+ const d=S.devs.find(x=>x.id===sel),r=S.rooms[curRoom];
+ if(!d){
+  if(!r){pc.innerHTML='<p class="hint">No hay oficinas.</p><button id="nr">+ Nueva oficina</button>';document.getElementById('nr').onclick=newRoom;return}
+  const sh=r.s==='a'
+   ?`<div class="row">${num(r,'r1','Radio int.')}${num(r,'r2','Radio ext.')}</div><div class="row">${num(r,'a0','Ángulo ini°')}${num(r,'a1','Ángulo fin°')}</div>`
+   :r.s==='p'
+    ?`<label>Puntos x,z (uno por línea)</label><textarea data-r="pts" rows="5">${r.pts.map(q=>q.join(',')).join('\n')}</textarea>`
+    :`<div class="row">${num(r,'w','Ancho')}${num(r,'d','Fondo')}</div>`;
+  pc.innerHTML=`<h2>${esc(r.n)}</h2><span class="tag">Piso ${r.f+1}${edit?' · modo edición':''}</span>
+  <p class="hint">${edit?'Arrastra oficinas y equipos para moverlos.':'Activa ✏️ Editar para mover oficinas y equipos.'}</p>
+  <label>Nombre</label><input data-r="n" value="${esc(r.n)}">
+  <div class="row"><div><label>Piso</label><select data-r="f" style="width:100%"><option value="0">Piso 1</option><option value="1">Piso 2</option></select></div><div><label>Forma</label><select data-r="s" style="width:100%"><option value="r">Rectángulo</option><option value="a">Curva / sector</option><option value="p">Polígono libre</option></select></div></div>
+  <div class="row">${num(r,'x','X')}${num(r,'z','Z')}</div>${sh}
+  <label>Agregar equipo aquí</label><div class="row" style="margin-top:4px"><select id="nt" style="flex:2">${Object.entries(T).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select><button id="add">+ Agregar</button></div>
+  <div class="row"><button id="nr">+ Nueva oficina</button><button id="dr">Eliminar oficina</button></div>
+  <div class="row"><button id="rs">Restablecer todo</button><button id="ex">Copiar JSON</button></div>`;
+  pc.querySelector('[data-r="f"]').value=r.f;pc.querySelector('[data-r="s"]').value=r.s;
+  pc.querySelectorAll('[data-r]').forEach(i=>i.oninput=i.onchange=()=>{
+   const k=i.dataset.r;
+   if(k==='s'){
+    const p=pts(r);
+    if(i.value==='a')Object.assign(r,{s:'a',r1:0,r2:4,a0:0,a1:360});
+    else if(i.value==='p')Object.assign(r,{s:'p',pts:p.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)])});
+    else Object.assign(r,{s:'r',w:6,d:5});
+    save();build();panel();return;
+   }
+   if(k==='n')r.n=i.value;
+   else if(k==='pts'){
+    const a=i.value.split('\n').map(l=>l.split(',').map(Number)).filter(q=>q.length>=2&&q.every(Number.isFinite));
+    if(a.length<3)return;r.pts=a;
+   }else if(k==='f')r.f=+i.value;
+   else r[k]=+i.value||0;
+   build();save();
+  });
+  document.getElementById('add').onclick=()=>{
+   const t=document.getElementById('nt').value,id='d'+Date.now();
+   const used=S.devs.map(x=>+(String(x.ip||'').split('.').pop())).filter(Number.isFinite);
+   const next=Math.max(204,...used)+1;
+   if(next>254){alert('Ya no quedan IP disponibles en el rango .205–.254.');return}
+   S.devs.push({id,t,r:curRoom,name:T[t].n+' – '+r.n,ip:'192.168.1.'+next,mask:'255.255.255.0',gw:'192.168.1.1',dns:'8.8.8.8',mac:'',note:''});
+   save();select(id);
+  };
+  document.getElementById('nr').onclick=newRoom;
+  const dr=document.getElementById('dr');
+  dr.onclick=()=>{
+   if(!dr.dataset.s){dr.dataset.s=1;dr.textContent='¿Seguro?';return}
+   S.devs=S.devs.filter(x=>x.r!==curRoom);S.devs.forEach(x=>{if(x.r>curRoom)x.r--});
+   S.rooms.splice(curRoom,1);curRoom=0;save();build();panel();
+  };
+  const rs=document.getElementById('rs');
+  rs.onclick=()=>{
+   if(!rs.dataset.s){rs.dataset.s=1;rs.textContent='¿Seguro?';return}
+   if(!confirm('¿Restablecer todas las oficinas y equipos? Se perderán los cambios actuales.'))return;
+   def();save();sel=null;curRoom=0;build();panel();
+  };
+  document.getElementById('ex').onclick=()=>{
+   const data=new Blob([JSON.stringify({map:S,view:{showOfficeNames,filter:activeFilter,camera:{th:g.th,ph:g.ph,di:g.di,tg:g.tg.toArray()}}},null,2)],{type:'application/json'});
+   const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download='respaldo-mapa-ferreco.json';a.click();URL.revokeObjectURL(a.href);
+  };
+  const backupFile=document.getElementById('backupFile');
+  document.getElementById('im').onclick=()=>backupFile.click();
+  backupFile.onchange=()=>{
+   const file=backupFile.files[0];if(!file)return;
+   const reader=new FileReader();reader.onload=()=>{
+    try{const parsed=JSON.parse(reader.result),map=parsed.map||parsed;
+     if(!Array.isArray(map.rooms)||!Array.isArray(map.devs))throw new Error('Formato inválido');
+     S=map;save();if(parsed.view){savedUI=parsed.view;showOfficeNames=savedUI.showOfficeNames!==false;activeFilter=savedUI.filter==='0'||savedUI.filter==='all'?savedUI.filter:'1';if(savedUI.camera){g.th=savedUI.camera.th;g.ph=savedUI.camera.ph;g.di=savedUI.camera.di;g.tg.fromArray(savedUI.camera.tg)}}
+     saveUI();sel=null;curRoom=0;build();panel();toggleNames.textContent=showOfficeNames?'Ocultar oficinas':'Mostrar oficinas';document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===activeFilter));fl[0].visible=activeFilter!=='1';fl[1].visible=activeFilter!=='0';
+    }catch(e){alert('No pude cargar ese respaldo. Revisa que sea un JSON exportado desde el mapa.')}
+    backupFile.value='';
+   };reader.readAsText(file);
+  };
+  return;
+ }
+ const F=[['name','Nombre'],['ip','Dirección IP'],['mask','Máscara de subred'],['gw','Puerta de enlace'],['dns','DNS'],['mac','MAC'],['note','Notas'],['rot','Giro (°)']];
+ pc.innerHTML=`<h2>${T[d.t].n}</h2><span class="tag">${esc(r.n)} · Piso ${r.f+1}</span>`+
+ F.map(([k,l])=>`<label>${l}</label><input data-k="${k}" value="${esc(d[k])}">`).join('')+
+ `<div class="row"><button id="rl">⟲ Girar 45°</button><button id="rr">Girar 45° ⟳</button></div>
+ <label>Oficina</label><select data-k="r" style="width:100%">${S.rooms.map((x,i)=>`<option value="${i}">${esc(x.n)} (P${x.f+1})</option>`).join('')}</select>
+ <div class="row"><button id="bk">← Oficina</button><button id="dl">Eliminar</button></div>`;
+ pc.querySelector('select').value=d.r;
+ pc.querySelectorAll('input').forEach(i=>i.oninput=()=>{
+  d[i.dataset.k]=i.value;save();if(i.dataset.k==='rot')build();
+ });
+ const rot=a=>{d.rot=(((+d.rot||0)+a)%360+360)%360;save();build();panel()};
+ document.getElementById('rl').onclick=()=>rot(-45);
+ document.getElementById('rr').onclick=()=>rot(45);
+ pc.querySelector('select').onchange=e=>{d.r=+e.target.value;delete d.dx;delete d.dz;save();select(d.id)};
+ document.getElementById('bk').onclick=()=>roomSel(d.r);
+ document.getElementById('dl').onclick=()=>{S.devs=S.devs.filter(x=>x.id!==d.id);sel=null;save();build();panel()};
+}
+function newRoom(){
+ const f=S.rooms[curRoom]?S.rooms[curRoom].f:0;
+ S.rooms.push({n:'Nueva oficina',f,s:'r',x:14,z:6,w:8,d:6});
+ save();roomSel(S.rooms.length-1);
+}
+panel();
+document.getElementById('ed').onclick=function(){edit=!edit;this.classList.toggle('on',edit);panel()};
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-f]').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');const f=b.dataset.f;activeFilter=f;
+ fl[0].visible=f!=='1';fl[1].visible=f!=='0';sel=null;panel();
+ if(f==='all')fly(new THREE.Vector3(0,2,3),46,1);
+ else fly(new THREE.Vector3(0,FY[+f],3),32,1.05);
+  saveUI();
+});
+document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===activeFilter));
+fl[0].visible=activeFilter!=='1';fl[1].visible=activeFilter!=='0';
+function updLeg(){
+ const n={};S.devs.forEach(x=>n[x.t]=(n[x.t]||0)+1);
+ document.getElementById('leg').innerHTML=Object.entries(T).map(([k,t])=>
+  `<span><i style="background:#${t.c.toString(16).padStart(6,'0')}"></i>${t.n} <b>${n[k]||0}</b></span>`
+ ).join('');
+}
+updLeg();
+// Controles visibles: rotación, inclinación, zoom y volver a la vista general.
+document.getElementById('left').onclick=()=>g.th-=.18;
+document.getElementById('right').onclick=()=>g.th+=.18;
+document.getElementById('up').onclick=()=>g.ph=Math.max(.25,g.ph-.12);
+document.getElementById('down').onclick=()=>g.ph=Math.min(1.5,g.ph+.12);
+document.getElementById('zoomIn').onclick=()=>g.di=Math.max(3,g.di-4);
+document.getElementById('zoomOut').onclick=()=>g.di=Math.min(80,g.di+4);
+document.getElementById('home').onclick=()=>fly(new THREE.Vector3(0,2,3),46,1);
+// Ocultar/mostrar panel sin perder la selección.
+const panelEl=document.getElementById('panel');
+const togglePanel=document.getElementById('togglePanel');
+const showPanel=document.getElementById('showPanel');
+const toggleNames=document.getElementById('toggleNames');
+toggleNames.onclick=()=>{showOfficeNames=!showOfficeNames;toggleNames.textContent=showOfficeNames?'Ocultar oficinas':'Mostrar oficinas';build();saveUI()};
+toggleNames.textContent=showOfficeNames?'Ocultar oficinas':'Mostrar oficinas';
+togglePanel.onclick=()=>{
+ panelEl.classList.add('hide');showPanel.classList.add('visible');
+ saveUI();
+};
+showPanel.onclick=()=>{
+ panelEl.classList.remove('hide');showPanel.classList.remove('visible');
+ saveUI();
+};
+if(savedUI.menuHidden===false){panelEl.classList.remove('hide');showPanel.classList.remove('visible')}
+else{panelEl.classList.add('hide');showPanel.classList.add('visible')}
+cv.addEventListener('pointerup',()=>saveUI());
+cv.addEventListener('wheel',()=>saveUI(),{passive:true});
+['left','right','up','down','zoomIn','zoomOut','home'].forEach(id=>document.getElementById(id).addEventListener('click',()=>setTimeout(saveUI,0)));
+addEventListener('beforeunload',saveUI);
+// Si cambia el tamaño/orientación del teléfono, recalcular el render.
+addEventListener('orientationchange',()=>setTimeout(resize,150));
+</script>
+
+
+</body></html>
