@@ -620,7 +620,7 @@
    "id": "d29",
    "t": "pc",
    "r": 19,
-   "name": "PC – Jefatura / Vigencia de Derechos",
+   "name": "PC – Vigencia de Derechos",
    "ip": "192.168.1.205",
    "mask": "255.255.255.0",
    "gw": "192.168.1.1",
@@ -712,5 +712,5 @@
    "c": "#14b8a6"
   }
  ],
- "guardado": "2026-12-21T13:39:20.214Z"
+ "guardado": "2026-12-21T13:39:53.629Z"
 }
