@@ -430,7 +430,7 @@
    "id": "d12",
    "t": "pc",
    "r": 7,
-   "name": "PC – Servidor / Vigilancia (Ariel Darlin)",
+   "name": "PC – Servidor / Vigilancia",
    "ip": "192.168.1.228",
    "mask": "255.255.255.0",
    "gw": "192.168.1.1",
@@ -712,5 +712,5 @@
    "c": "#14b8a6"
   }
  ],
- "guardado": "2026-12-21T13:38:37.364Z"
+ "guardado": "2026-12-21T13:39:03.496Z"
 }
